@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sparta — Serveur Minecraft Java & Bedrock</title>
+  <meta name="description" content="Sparta, serveur Minecraft crossplay Java & Bedrock : Survie/SMP, Factions/PvP, Skyblock et Mini-jeux." />
+  <meta name="theme-color" content="#1b1b1b" />
+
+  <!-- Favicon : utilise le logo du serveur -->
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  <!-- Polices : "Press Start 2P" (titres pixel) + "Rubik" (texte lisible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ===================== NAVBAR FIXE ===================== -->
+  <header class="navbar" id="top">
+    <div class="container navbar__inner">
+      <a href="#accueil" class="brand" aria-label="Retour à l'accueil">
+        <img src="assets/logo.png" alt="Logo Sparta" class="brand__logo" width="40" height="40" />
+        <span class="brand__name" data-cfg="server.name">Sparta</span>
+      </a>
+
+      <!-- Bouton menu mobile -->
+      <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav-links" aria-label="Navigation principale">
+        <a href="#accueil">Accueil</a>
+        <a href="#modes">Modes</a>
+        <a href="#regles">Règles</a>
+        <a href="#staff">Staff</a>
+        <a href="#boutique">Boutique</a>
+        <a href="#vote">Vote</a>
+        <a href="#" class="mc-btn mc-btn--discord mc-btn--small" data-link="discord" target="_blank" rel="noopener">Discord</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== 1. ACCUEIL ===================== -->
+    <section class="hero" id="accueil">
+      <div class="container hero__inner">
+        <img src="assets/logo.png" alt="Logo Sparta" class="hero__logo" width="160" height="160" />
+        <h1 class="hero__title" data-cfg="server.name">Sparta</h1>
+        <p class="hero__slogan" data-cfg="server.slogan"></p>
+        <p class="hero__version">⛏ <span data-cfg="server.versionLabel"></span></p>
+
+        <!-- Cartes IP Java / Bedrock (remplies par main.js) -->
+        <div class="ip-grid">
+          <article class="ip-card panel" data-edition="java">
+            <header class="ip-card__head">
+              <h2 class="ip-card__title">Java</h2>
+              <span class="status" data-status="java"><i class="status__dot"></i><span class="status__text">Chargement…</span></span>
+            </header>
+            <p class="ip-card__label">Adresse</p>
+            <code class="ip-card__ip" data-ip="java"></code>
+            <p class="ip-card__port">Port : <strong data-cfg="server.javaPort"></strong></p>
+            <p class="ip-card__players" data-players="java">— joueurs</p>
+            <button class="mc-btn mc-btn--green" data-copy="java">Copier l'IP</button>
+          </article>
+
+          <article class="ip-card panel" data-edition="bedrock">
+            <header class="ip-card__head">
+              <h2 class="ip-card__title">Bedrock</h2>
+              <span class="status" data-status="bedrock"><i class="status__dot"></i><span class="status__text">Chargement…</span></span>
+            </header>
+            <p class="ip-card__label">Adresse</p>
+            <code class="ip-card__ip" data-ip="bedrock"></code>
+            <p class="ip-card__port">Port : <strong data-cfg="server.bedrockPort"></strong></p>
+            <p class="ip-card__players" data-players="bedrock">— joueurs</p>
+            <button class="mc-btn mc-btn--green" data-copy="bedrock">Copier l'IP</button>
+          </article>
+        </div>
+
+        <p class="hero__refresh">Statut actualisé toutes les <span data-cfg="server.statusRefreshSeconds"></span> s</p>
+      </div>
+      <!-- Bande herbe/terre décorative en bas du hero -->
+      <div class="grass-strip" aria-hidden="true"></div>
+    </section>
+
+    <!-- Modes de jeu -->
+    <section class="section section--stone" id="modes">
+      <div class="container">
+        <h2 class="section__title">Modes de jeu</h2>
+        <p class="section__intro" data-cfg="server.description"></p>
+        <div class="cards cards--4" id="modes-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. RÈGLES ===================== -->
+    <section class="section section--dirt" id="regles">
+      <div class="container">
+        <h2 class="section__title">Règles</h2>
+        <p class="section__intro">En jouant sur Sparta, tu acceptes ces règles. Le non-respect peut entraîner une sanction.</p>
+        <ol class="rules panel" id="rules-list"></ol>
+      </div>
+    </section>
+
+    <!-- ===================== 3. STAFF ===================== -->
+    <section class="section section--stone" id="staff">
+      <div class="container">
+        <h2 class="section__title">Le Staff</h2>
+        <p class="section__intro">L'équipe qui veille sur Sparta. Besoin d'aide ? Contacte-nous sur le Discord.</p>
+        <div class="cards cards--staff" id="staff-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. BOUTIQUE ===================== -->
+    <section class="section section--dirt" id="boutique">
+      <div class="container">
+        <h2 class="section__title">Boutique</h2>
+        <p class="section__intro">Soutiens le serveur et obtiens des avantages. Les paiements sont gérés de façon sécurisée par Tebex.</p>
+        <div class="cards cards--3" id="ranks-list"></div>
+        <p class="center"><a href="#" class="mc-btn" data-link="store" target="_blank" rel="noopener">Voir toute la boutique</a></p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. VOTE ===================== -->
+    <section class="section section--stone" id="vote">
+      <div class="container vote">
+        <h2 class="section__title">Voter</h2>
+        <div class="vote__grid">
+          <div class="panel">
+            <h3 class="panel__title">Sites de vote</h3>
+            <ul class="vote__sites" id="vote-list"></ul>
+          </div>
+          <div class="panel">
+            <h3 class="panel__title">Récompenses</h3>
+            <p id="vote-intro"></p>
+            <ul class="vote__rewards" id="vote-rewards"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. DISCORD ===================== -->
+    <section class="section section--discord" id="discord">
+      <div class="container center">
+        <h2 class="section__title">Rejoins le Discord</h2>
+        <p class="section__intro">Annonces, événements, support, recrutement staff… toute la communauté Sparta est là !</p>
+        <a href="#" class="mc-btn mc-btn--discord mc-btn--big" data-link="discord" target="_blank" rel="noopener">Rejoindre le Discord</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="assets/logo.png" alt="" width="48" height="48" />
+        <div>
+          <p class="footer__name" data-cfg="server.name">Sparta</p>
+          <p class="footer__ip" data-ip="java"></p>
+        </div>
+      </div>
+      <nav class="footer__links" aria-label="Liens du pied de page">
+        <a href="#accueil">Accueil</a>
+        <a href="#regles">Règles</a>
+        <a href="#staff">Staff</a>
+        <a href="#boutique">Boutique</a>
+        <a href="#vote">Vote</a>
+        <a href="#" data-link="discord" target="_blank" rel="noopener">Discord</a>
+      </nav>
+    </div>
+    <div class="container footer__legal">
+      <p>© <span id="year"></span> <span data-cfg="server.name">Sparta</span>. Tous droits réservés.</p>
+      <p>Sparta n'est pas affilié à Mojang Studios ni à Microsoft. « Minecraft » est une marque déposée de Mojang Synergies AB.</p>
+    </div>
+  </footer>
+
+  <!-- Notification "IP copiée" -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- La config doit être chargée AVANT le script principal -->
+  <script src="config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
