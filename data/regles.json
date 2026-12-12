@@ -1,0 +1,11 @@
+{
+  "regles": [
+    { "titre": "Respect", "description": "Aucune insulte, discrimination ou harcèlement envers les joueurs et le staff." },
+    { "titre": "Pas de triche", "description": "Clients modifiés, x-ray, auto-clic et macros sont interdits." },
+    { "titre": "Pas de grief", "description": "Ne détruis pas et ne vole pas les constructions des autres (hors zones PvP/Factions)." },
+    { "titre": "Pas de spam ni de pub", "description": "Le spam, le flood et la publicité pour d'autres serveurs sont interdits." },
+    { "titre": "Exploits", "description": "Tout bug ou duplication doit être signalé au staff, pas exploité." },
+    { "titre": "Pseudo et skin corrects", "description": "Pas de pseudo ou de skin inapproprié." },
+    { "titre": "Décisions du staff", "description": "Les décisions du staff doivent être respectées. Contestation possible sur le Discord." }
+  ]
+}

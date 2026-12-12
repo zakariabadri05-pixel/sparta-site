@@ -1,90 +1,91 @@
 # Sparta — Site du serveur Minecraft
 
-Site vitrine du serveur Minecraft **Sparta** (Java + Bedrock). C'est un site statique en HTML, CSS et JavaScript vanilla : il n'y a rien à compiler ni à installer.
+Site vitrine du serveur Minecraft **Sparta** (Java + Bedrock). C'est un site statique en HTML, CSS et JavaScript vanilla, avec une **page d'administration** sur `/admin` (Decap CMS) pour modifier le contenu sans toucher au code.
 
 ## Structure
 
 ```
 sparta-site/
-├── index.html        # Structure de la page (toutes les sections)
-├── config.js         # ⭐ TOUTES les données modifiables (IP, ports, liens, staff, règles, rangs, votes)
-├── css/style.css     # Thème pixel / Minecraft, responsive
-├── js/main.js        # Rendu du contenu, statut live, copie d'IP, menu mobile, animations
-└── assets/logo.png   # Logo (placeholder, à remplacer), utilisé aussi comme favicon
+├── index.html          # Structure de la page
+├── config.js           # Textes fixes : nom, slogan, modes de jeu, récompenses de vote
+├── data/               # ⭐ Données modifiables depuis /admin
+│   ├── serveur.json    #   IP/ports Java & Bedrock, Discord, Tebex, sites de vote
+│   ├── regles.json     #   Règles
+│   ├── staff.json      #   Staff
+│   └── boutique.json   #   Rangs / VIP
+├── admin/
+│   ├── index.html      # Interface Decap CMS (/admin)
+│   └── config.yml      # Champs de l'admin (en français)
+├── api/
+│   ├── auth.js         # Connexion GitHub, étape 1 (fonction serverless Vercel)
+│   ├── callback.js     # Connexion GitHub, étape 2
+│   └── _utils.js       # Fonctions partagées (pas une route)
+├── css/style.css
+├── js/main.js          # Charge config.js + data/*.json et affiche le site
+└── assets/logo.png     # Logo + favicon
 ```
 
-## Modifier le contenu
+## Fonctionnement de l'admin
 
-Tout se passe dans **`config.js`** :
+1. Un membre du staff ouvre `https://<ton-site>.vercel.app/admin` et se connecte avec GitHub.
+2. Il modifie les règles, le staff, les rangs ou l'IP, puis clique sur **Publier**.
+3. Decap CMS crée un **commit** dans le repo `zakariabadri05-pixel/sparta-site`.
+4. Vercel détecte ce commit et **redéploie** le site en environ 1 minute.
 
-| Je veux changer…                   | Clé dans `config.js`                        |
-|------------------------------------|---------------------------------------------|
-| L'IP / le domaine                  | `server.ip`                                 |
-| Les ports                          | `server.javaPort`, `server.bedrockPort`     |
-| Le slogan / la description         | `server.slogan`, `server.description`       |
-| Le lien Discord / boutique Tebex   | `links.discord`, `links.store`              |
-| Les modes de jeu                   | `gameModes`                                 |
-| Les règles                         | `rules`                                     |
-| Le staff                           | `staff` (pseudo Minecraft + rôle)           |
-| Les rangs / VIP                    | `ranks` (nom, prix, couleur, avantages, url)|
-| Les sites de vote et récompenses   | `voteSites`, `voteRewards`                  |
+Seuls les comptes GitHub qui ont le droit d'écrire dans le repo (toi + les collaborateurs) peuvent publier. Aucun mot de passe ni secret n'est stocké dans le code : la clé secrète reste dans les variables d'environnement de Vercel.
 
-**Logo :** remplace `assets/logo.png` par ton logo en gardant le même nom (de préférence un PNG carré, 256×256 ou plus, fond transparent).
+## Configuration (à faire une seule fois)
+
+### 1. Créer l'OAuth App sur GitHub
+
+1. Va sur https://github.com/settings/developers, puis **OAuth Apps → New OAuth App**.
+2. Remplis le formulaire :
+   - **Application name :** `Sparta Admin`
+   - **Homepage URL :** `https://<ton-site>.vercel.app`
+   - **Authorization callback URL :** `https://<ton-site>.vercel.app/api/callback`
+3. Clique sur **Register application**.
+4. Copie le **Client ID**.
+5. Clique sur **Generate a new client secret** et copie le secret tout de suite : GitHub ne l'affiche qu'une fois.
+
+### 2. Ajouter les variables dans Vercel
+
+1. Va sur https://vercel.com, ouvre ton projet, puis **Settings → Environment Variables**.
+2. Ajoute `GITHUB_CLIENT_ID` avec le Client ID.
+3. Ajoute `GITHUB_CLIENT_SECRET` avec le Client Secret.
+4. Redéploie le site : onglet **Deployments**, `⋯` sur le dernier déploiement, puis **Redeploy**.
+
+### 3. Ajouter un membre du staff
+
+1. Le membre crée un compte GitHub gratuit.
+2. Sur la page du repo GitHub, va dans **Settings → Collaborators → Add people** et entre son pseudo GitHub.
+3. Il accepte l'invitation, reçue par e-mail ou sur https://github.com/notifications.
+4. Il peut alors se connecter sur `/admin`.
+
+Pour retirer l'accès d'un membre, retire-le de la liste **Collaborators**.
 
 ## Lancer le site en local
 
-**Option 1, la plus simple :** double-clique sur `index.html` pour l'ouvrir dans ton navigateur.
-
-**Option 2, avec un petit serveur local** (plus proche de la mise en ligne) :
+Le site charge maintenant `data/*.json` avec `fetch()`. Un double-clic sur `index.html` ne suffit donc plus : il faut un petit serveur local.
 
 ```bash
-# Avec Python
 python -m http.server 8000
-
-# ou avec Node.js
+# ou
 npx serve .
 ```
 
-Ouvre ensuite http://localhost:8000 (ou l'adresse affichée par `serve`).
+Ouvre ensuite http://localhost:8000. L'admin, elle, fonctionne uniquement sur le site en ligne, car elle a besoin des fonctions `/api`.
 
-## Mise en ligne sur Vercel (gratuit)
+## Mise en ligne sur Vercel
 
-### Méthode A : via GitHub (recommandée, mise à jour automatique)
+1. Envoie le dossier sur le repo GitHub `zakariabadri05-pixel/sparta-site`.
+2. Sur Vercel : **Add New… → Project**, importe le repo, garde les réglages par défaut (preset **Other**, pas de build), puis **Deploy**.
+3. Fais la configuration ci-dessus (OAuth App + variables).
 
-1. Crée un compte sur https://github.com puis un nouveau dépôt (ex. `sparta-site`).
-2. Envoie-y le contenu du dossier :
-   ```bash
-   cd sparta-site
-   git init
-   git add .
-   git commit -m "Site Sparta"
-   git branch -M main
-   git remote add origin https://github.com/<ton-pseudo>/sparta-site.git
-   git push -u origin main
-   ```
-   (Sans `git`, tu peux aussi glisser-déposer les fichiers sur la page du dépôt via **Add file → Upload files**.)
-3. Connecte-toi sur https://vercel.com avec ton compte GitHub.
-4. Clique sur **Add New… → Project**, puis importe le dépôt `sparta-site`.
-5. Laisse les réglages par défaut (Framework Preset : **Other**, pas de commande de build, Output Directory vide), puis clique sur **Deploy**.
-6. Ton site est en ligne sur `https://sparta-site.vercel.app` (ou une adresse proche).
-
-À chaque `git push`, Vercel redéploie automatiquement.
-
-### Méthode B : via la CLI Vercel (Node.js requis)
-
-```bash
-npm i -g vercel
-cd sparta-site
-vercel          # première fois : connexion + création du projet (aperçu)
-vercel --prod   # mise en production
-```
-
-### Ajouter ton propre domaine (optionnel)
-
-Dans Vercel, va dans **Project → Settings → Domains**, ajoute ton domaine (ex. `sparta.fr`) et suis les instructions DNS. Tu peux garder `play.sparta.fr` pointé vers ton serveur Minecraft et `sparta.fr` / `www.sparta.fr` vers le site.
+Ensuite, chaque commit, qu'il vienne de toi ou de l'admin, redéploie automatiquement le site.
 
 ## Notes
 
-- Le statut en ligne et le nombre de joueurs viennent de l'API publique https://api.mcsrvstat.us, qui garde les résultats en cache quelques minutes : un léger décalage est donc normal.
-- Les têtes du staff sont affichées via https://mc-heads.net (pseudo Java).
+- La branche utilisée par l'admin est `main` (dans `admin/config.yml`). Si ta branche s'appelle `master`, modifie la ligne `branch:`.
+- Si tu ajoutes un domaine perso (ex. `sparta.fr`), mets ce domaine dans les URLs de l'OAuth App GitHub et connecte-toi à l'admin depuis ce domaine.
+- Le statut en ligne vient de https://api.mcsrvstat.us (cache de quelques minutes). Les têtes du staff viennent de https://mc-heads.net.
 - Sparta n'est pas affilié à Mojang Studios ni à Microsoft.

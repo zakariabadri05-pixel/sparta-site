@@ -1,20 +1,75 @@
 /* ==========================================================================
    SPARTA — Script principal
-   Lit window.SPARTA_CONFIG (config.js) et remplit la page :
-   - textes simples (data-cfg), liens (data-link), IP (data-ip)
-   - sections dynamiques : modes, règles, staff, rangs, vote
-   - statut live du serveur via api.mcsrvstat.us
-   - copie de l'IP, menu mobile, animations d'apparition
+   1. Charge les textes fixes (config.js) + les données modifiables via /admin
+      (data/*.json, chargées avec fetch)
+   2. Remplit la page :
+      - textes simples (data-cfg), liens (data-link), IP (data-ip)
+      - sections dynamiques : modes, règles, staff, rangs, vote
+      - statut live du serveur via api.mcsrvstat.us
+      - copie de l'IP, menu mobile, animations d'apparition
    ========================================================================== */
 
-(function () {
+(async function () {
   "use strict";
 
-  const CFG = window.SPARTA_CONFIG;
-  if (!CFG) {
+  const BASE = window.SPARTA_CONFIG;
+  if (!BASE) {
     console.error("config.js introuvable : vérifie qu'il est chargé avant main.js");
     return;
   }
+
+  /* ---------- Chargement des données JSON (éditées depuis /admin) ---------- */
+
+  /** Charge data/<nom>.json. "no-cache" = toujours revalider après un redéploiement. */
+  async function loadJSON(name) {
+    const res = await fetch(`data/${name}.json`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`data/${name}.json : HTTP ${res.status}`);
+    return res.json();
+  }
+
+  let serveur, regles, staff, boutique;
+  try {
+    [serveur, regles, staff, boutique] = await Promise.all(
+      ["serveur", "regles", "staff", "boutique"].map(loadJSON)
+    );
+  } catch (err) {
+    console.error(
+      "Impossible de charger les données du site (dossier data/). " +
+        "En local, lance un petit serveur (voir README) au lieu d'ouvrir index.html directement.",
+      err
+    );
+    // La page reste utilisable (menu + titres visibles) même sans données
+    initBurger();
+    initReveal();
+    return;
+  }
+
+  /*
+   * On convertit les JSON (clés en français, format de l'admin) vers la
+   * structure interne utilisée par les fonctions d'affichage ci-dessous.
+   */
+  const CFG = {
+    ...BASE,
+    server: {
+      ...BASE.server,
+      ip: serveur.ipJava,
+      javaPort: serveur.portJava,
+      bedrockIp: serveur.ipBedrock || serveur.ipJava,
+      bedrockPort: serveur.portBedrock,
+    },
+    links: { discord: serveur.discord, store: serveur.tebex },
+    voteSites: (serveur.sitesVote || []).map((v) => ({ name: v.nom, url: v.lien })),
+    rules: (regles.regles || []).map((r) => ({ title: r.titre, text: r.description })),
+    staff: staff.staff || [],
+    ranks: (boutique.rangs || []).map((r) => ({
+      name: r.nom,
+      price: r.prix,
+      color: r.couleur,
+      perks: r.avantages || [],
+      featured: Boolean(r.miseEnAvant),
+      url: r.lien,
+    })),
+  };
 
   /* ---------- Utilitaires ---------- */
 
@@ -25,14 +80,15 @@
   /** Lit une valeur imbriquée : get(CFG, "server.ip") */
   const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  // Déclarations "function" (hoistées) : utilisables même dans le bloc catch plus haut
+  function $(sel, root = document) { return root.querySelector(sel); }
+  function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
 
   /* ---------- Adresses de connexion ---------- */
-  const { ip, javaPort, bedrockPort } = CFG.server;
+  const { ip, javaPort, bedrockIp, bedrockPort } = CFG.server;
   // En Java, le port 25565 est implicite : on ne l'affiche dans l'adresse que s'il est différent.
   const javaAddress = Number(javaPort) === 25565 ? ip : `${ip}:${javaPort}`;
-  const bedrockAddress = ip; // En Bedrock, l'adresse et le port se saisissent dans deux champs séparés.
+  const bedrockAddress = bedrockIp; // En Bedrock, l'adresse et le port se saisissent dans deux champs séparés.
 
   const ADDRESSES = { java: javaAddress, bedrock: bedrockAddress };
 
@@ -123,7 +179,7 @@
   /* ---------- 3. Statut live (api.mcsrvstat.us) ---------- */
   const STATUS_URLS = {
     java: `https://api.mcsrvstat.us/3/${encodeURIComponent(javaAddress)}`,
-    bedrock: `https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(`${ip}:${bedrockPort}`)}`,
+    bedrock: `https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(`${bedrockIp}:${bedrockPort}`)}`,
   };
 
   /** Met à jour le badge et le nombre de joueurs d'une édition. */

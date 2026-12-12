@@ -1,0 +1,9 @@
+{
+  "staff": [
+    { "pseudo": "Notch", "role": "Fondateur" },
+    { "pseudo": "jeb_", "role": "Administrateur" },
+    { "pseudo": "Dinnerbone", "role": "Développeur" },
+    { "pseudo": "Grumm", "role": "Modérateur" },
+    { "pseudo": "Steve", "role": "Helper" }
+  ]
+}

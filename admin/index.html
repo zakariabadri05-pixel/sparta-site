@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Page d'administration : ne pas indexer dans Google -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administration — Sparta</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+
+  <!-- Chemin ABSOLU de la config : fonctionne que l'URL soit /admin ou /admin/ -->
+  <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+</head>
+<body>
+  <!--
+    Decap CMS en initialisation manuelle : on complète config.yml avec l'URL
+    du site courant (base_url) pour que la connexion GitHub passe par nos
+    fonctions Vercel /api/auth et /api/callback, quel que soit le domaine.
+  -->
+  <script>window.CMS_MANUAL_INIT = true;</script>
+  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+    CMS.init({
+      config: {
+        backend: { base_url: window.location.origin },
+      },
+    });
+  </script>
+</body>
+</html>

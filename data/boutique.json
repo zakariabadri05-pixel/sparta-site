@@ -1,0 +1,28 @@
+{
+  "rangs": [
+    {
+      "nom": "Hoplite",
+      "prix": "4,99 €",
+      "couleur": "#55ff55",
+      "avantages": ["Préfixe [Hoplite] dans le chat", "2 homes supplémentaires", "Kit Hoplite chaque semaine", "/hat"],
+      "miseEnAvant": false,
+      "lien": ""
+    },
+    {
+      "nom": "Spartiate",
+      "prix": "9,99 €",
+      "couleur": "#55ffff",
+      "avantages": ["Tous les avantages Hoplite", "5 homes supplémentaires", "/craft et /ec", "Couleurs dans le chat", "Kit Spartiate chaque semaine"],
+      "miseEnAvant": true,
+      "lien": ""
+    },
+    {
+      "nom": "Roi de Sparte",
+      "prix": "19,99 €",
+      "couleur": "#ffaa00",
+      "avantages": ["Tous les avantages Spartiate", "Homes illimités", "/fly au spawn et sur ton île", "Particules exclusives", "Kit Royal chaque semaine"],
+      "miseEnAvant": false,
+      "lien": ""
+    }
+  ]
+}

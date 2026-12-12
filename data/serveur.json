@@ -1,0 +1,14 @@
+{
+  "ipJava": "play.sparta.fr",
+  "portJava": 25565,
+  "ipBedrock": "play.sparta.fr",
+  "portBedrock": 19132,
+  "discord": "https://discord.gg/537a8pznY",
+  "tebex": "https://sparta.tebex.io",
+  "sitesVote": [
+    { "nom": "Serveurs-Minecraft.org", "lien": "https://www.serveurs-minecraft.org/" },
+    { "nom": "Serveur-Prive.net", "lien": "https://serveur-prive.net/" },
+    { "nom": "Top-Serveurs.net", "lien": "https://top-serveurs.net/" },
+    { "nom": "Serveurs-MC.net", "lien": "https://serveurs-mc.net/" }
+  ]
+}

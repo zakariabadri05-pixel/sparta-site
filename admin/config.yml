@@ -1,0 +1,104 @@
+# ============================================================================
+# Configuration de Decap CMS — Administration du site Sparta
+# Documentation : https://decapcms.org/docs/configuration-options/
+# ============================================================================
+
+# --- Connexion / stockage -----------------------------------------------------
+# Chaque enregistrement crée un commit dans le repo GitHub ci-dessous,
+# puis Vercel redéploie automatiquement le site.
+# Seuls les comptes GitHub ayant le droit d'écrire sur le repo
+# (propriétaire + collaborateurs) peuvent se connecter et modifier.
+backend:
+  name: github
+  repo: zakariabadri05-pixel/sparta-site
+  branch: main                 # ← mets "master" si ta branche principale s'appelle ainsi
+  auth_endpoint: api/auth      # Fonction Vercel qui lance la connexion GitHub
+  # base_url est ajouté automatiquement dans admin/index.html (= URL du site)
+  commit_messages:
+    update: "Admin ({{author-login}}) : mise à jour de {{slug}}"
+
+# Interface en français
+locale: fr
+
+# Dossier des images envoyées depuis l'admin (obligatoire pour Decap CMS)
+media_folder: assets/uploads
+public_folder: /assets/uploads
+
+# --- Contenu modifiable -------------------------------------------------------
+collections:
+  - name: contenu
+    label: Contenu du site
+    description: "Modifie le contenu du site. Clique sur « Publier » pour mettre le site à jour (environ 1 minute)."
+    editor:
+      preview: false
+    files:
+      # ---------- data/serveur.json ----------
+      - name: serveur
+        label: "Serveur, liens et votes"
+        file: data/serveur.json
+        fields:
+          - { label: "IP Java", name: ipJava, widget: string, hint: "Ex. : play.sparta.fr" }
+          - { label: "Port Java", name: portJava, widget: number, value_type: int, min: 1, max: 65535, default: 25565, hint: "Par défaut : 25565" }
+          - { label: "IP Bedrock", name: ipBedrock, widget: string, hint: "Souvent la même que l'IP Java" }
+          - { label: "Port Bedrock", name: portBedrock, widget: number, value_type: int, min: 1, max: 65535, default: 19132, hint: "Par défaut : 19132" }
+          - { label: "Lien d'invitation Discord", name: discord, widget: string, hint: "Ex. : https://discord.gg/xxxxx" }
+          - { label: "Lien de la boutique Tebex", name: tebex, widget: string, hint: "Ex. : https://sparta.tebex.io" }
+          - label: "Sites de vote"
+            name: sitesVote
+            widget: list
+            label_singular: "site de vote"
+            summary: "{{fields.nom}}"
+            fields:
+              - { label: "Nom du site", name: nom, widget: string }
+              - { label: "Lien de vote", name: lien, widget: string, hint: "Lien direct vers la page de vote du serveur" }
+
+      # ---------- data/regles.json ----------
+      - name: regles
+        label: "Règles"
+        file: data/regles.json
+        fields:
+          - label: "Règles"
+            name: regles
+            widget: list
+            label_singular: "règle"
+            summary: "{{fields.titre}}"
+            hint: "Glisse-dépose les règles pour changer leur ordre."
+            fields:
+              - { label: "Titre", name: titre, widget: string }
+              - { label: "Description", name: description, widget: text }
+
+      # ---------- data/staff.json ----------
+      - name: staff
+        label: "Staff"
+        file: data/staff.json
+        fields:
+          - label: "Membres du staff"
+            name: staff
+            widget: list
+            label_singular: "membre"
+            summary: "{{fields.pseudo}} — {{fields.role}}"
+            fields:
+              - { label: "Pseudo Minecraft", name: pseudo, widget: string, hint: "Pseudo Java exact (sert à afficher la tête du skin)" }
+              - { label: "Rôle", name: role, widget: string, hint: "Ex. : Fondateur, Admin, Modérateur, Helper" }
+
+      # ---------- data/boutique.json ----------
+      - name: boutique
+        label: "Boutique (rangs)"
+        file: data/boutique.json
+        fields:
+          - label: "Rangs"
+            name: rangs
+            widget: list
+            label_singular: "rang"
+            summary: "{{fields.nom}} — {{fields.prix}}"
+            fields:
+              - { label: "Nom du rang", name: nom, widget: string }
+              - { label: "Prix", name: prix, widget: string, hint: "Ex. : 9,99 €" }
+              - { label: "Couleur", name: couleur, widget: color, default: "#55ff55" }
+              - label: "Avantages"
+                name: avantages
+                widget: list
+                label_singular: "avantage"
+                field: { label: "Avantage", name: avantage, widget: string }
+              - { label: "Mettre en avant (badge « Populaire »)", name: miseEnAvant, widget: boolean, default: false, required: false }
+              - { label: "Lien Tebex du produit (optionnel)", name: lien, widget: string, required: false, hint: "Laisse vide pour utiliser le lien général de la boutique" }
