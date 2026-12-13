@@ -5,26 +5,90 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Page d'administration : ne pas indexer dans Google -->
   <meta name="robots" content="noindex, nofollow" />
-  <title>Administration — Sparta</title>
-  <link rel="icon" type="image/png" href="/assets/logo.png" />
-
-  <!-- Chemin ABSOLU de la config : fonctionne que l'URL soit /admin ou /admin/ -->
-  <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
-</head>
-<body>
+  <meta name="theme-color" content="#1b1b1b" />
   <!--
-    Decap CMS en initialisation manuelle : on complète config.yml avec l'URL
-    du site courant (base_url) pour que la connexion GitHub passe par nos
-    fonctions Vercel /api/auth et /api/callback, quel que soit le domaine.
+    Sécurité : seuls les scripts du site peuvent s'exécuter, et la page ne peut
+    contacter que l'API GitHub. Si tu ajoutes une ressource externe, autorise-la ici.
   -->
-  <script>window.CMS_MANUAL_INIT = true;</script>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-  <script>
-    CMS.init({
-      config: {
-        backend: { base_url: window.location.origin },
-      },
-    });
-  </script>
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc-heads.net; connect-src https://api.github.com; base-uri 'none'; form-action 'none'" />
+  <title>Administration — Sparta</title>
+
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Chemins ABSOLUS : fonctionnent que l'URL soit /admin ou /admin/ -->
+  <link rel="stylesheet" href="/css/style.css" />   <!-- Design du site public -->
+  <link rel="stylesheet" href="/admin/admin.css" /> <!-- Compléments propres à l'admin -->
+</head>
+<body class="admin">
+  <!-- ===================== HEADER (même barre que le site) ===================== -->
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="/" class="brand" aria-label="Retour au site">
+        <img src="/assets/logo.png" alt="Logo Sparta" class="brand__logo" width="40" height="40" />
+        <span class="brand__name">Sparta</span>
+      </a>
+      <div class="admin-user" id="user-box" hidden>
+        <span class="admin-user__name" id="user-name"></span>
+        <button type="button" class="mc-btn mc-btn--small" id="logout">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section--stone admin-main">
+    <div class="container">
+      <noscript><p class="panel center">Active JavaScript pour utiliser l'administration.</p></noscript>
+
+      <!-- ---------- Messages : connexion, chargement, accès refusé, erreur ---------- -->
+      <section class="admin-gate" id="view-gate" hidden>
+        <img src="/assets/logo.png" alt="" class="hero__logo" width="160" height="160" />
+        <div class="panel">
+          <h1 class="admin-gate__title" id="gate-title"></h1>
+          <p id="gate-text" role="status"></p>
+          <div class="admin-gate__actions" id="gate-actions"></div>
+        </div>
+      </section>
+
+      <!-- ---------- Tableau de bord ---------- -->
+      <section id="view-dashboard" hidden>
+        <h1 class="section__title is-visible">Administration</h1>
+        <nav class="admin-tabs" id="tabs" aria-label="Contenu à modifier"></nav>
+        <!-- Le fieldset permet de bloquer tous les champs pendant l'enregistrement -->
+        <fieldset class="admin-editor" id="editor"></fieldset>
+      </section>
+    </div>
+  </main>
+
+  <!-- Barre d'enregistrement, toujours visible en bas de l'écran -->
+  <div class="save-bar" id="save-bar" hidden>
+    <div class="container save-bar__inner">
+      <p class="save-bar__state" id="save-state" role="status"></p>
+      <button type="button" class="mc-btn" id="revert">Annuler</button>
+      <button type="button" class="mc-btn mc-btn--green" id="save">Enregistrer</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="admin-legal">Sparta n'est pas affilié à Mojang Studios ni à Microsoft.</p>
+    </div>
+  </footer>
+
+  <!-- Fenêtre de confirmation -->
+  <dialog class="panel admin-dialog" id="dialog" aria-labelledby="dialog-title">
+    <h2 class="panel__title" id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div class="admin-dialog__actions">
+      <button type="button" class="mc-btn" id="dialog-cancel"></button>
+      <button type="button" class="mc-btn mc-btn--red" id="dialog-ok"></button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/admin/admin.js"></script>
 </body>
 </html>
